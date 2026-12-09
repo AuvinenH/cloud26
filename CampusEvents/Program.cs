@@ -252,7 +252,9 @@ if (storageConnectionString is not null)
         });
 
         return Results.NoContent();
-    }).DisableAntiforgery();
+    })
+        .DisableAntiforgery()
+        .AddEndpointFilter<RequireApiKey>();
 
     app.MapGet("/api/events/{id:guid}/poster", async (Guid id, BlobContainerClient posters) =>
     {
