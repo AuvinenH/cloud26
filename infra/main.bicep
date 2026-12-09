@@ -28,10 +28,6 @@ param location string = resourceGroup().location
 @description('App Service Plan SKU. F1 = free, B1 = paid (scale-out capable)')
 param appServiceSku string = 'F1'
 
-@secure()
-@description('PostgreSQL admin password — read from POSTGRES_ADMIN_PASSWORD, never stored in a file')
-param postgresAdminPassword string
-
 // --- Naming convention (course standard) and shared tags ---
 
 var planName           = 'plan-cloud26-${yourName}-${environment}'
@@ -60,8 +56,6 @@ module postgres 'modules/postgres.bicep' = {
     location: location
     serverName: postgresServerName
     databaseName: databaseName
-    administratorLogin: postgresAdminLogin
-    administratorLoginPassword: postgresAdminPassword
     tags: tags
   }
 }
