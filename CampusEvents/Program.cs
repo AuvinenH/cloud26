@@ -49,6 +49,8 @@ else
     builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 }
 
+builder.Services.AddScoped<IEventStore, PostgresEventStore>();
+
 var storageConnectionString = builder.Configuration.GetConnectionString("Storage");
 
 if (storageConnectionString is not null)
