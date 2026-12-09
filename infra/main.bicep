@@ -43,6 +43,7 @@ var actionGroupName    = 'ag-cloud26-${yourName}-email'
 var databaseName       = 'campusevents'
 var postgresAdminLogin = 'campusadmin'
 var storageAccountName = 'stcloud26${replace(yourName, '-', '')}${environment}' // letters + digits only, 3-24 chars
+var keyVaultName       = 'kv-cloud26-${yourName}-${environment}'
 
 var tags = {
   Environment: environment
@@ -117,6 +118,9 @@ resource webApp 'Microsoft.Web/sites@2024-04-01' = {
   name: appName
   location: location
   tags: tags
+  identity: {
+    type: 'SystemAssigned'
+  }
   dependsOn: [
     storage // 'existing' does not wait for the module; the account must exist before listKeys()
   ]
@@ -164,8 +168,20 @@ module alerts 'modules/alerts.bicep' = {
   }
 }
 
+// --- Key Vault (module) ---
+
+module keyVault 'modules/keyvault.bicep' = {
+  name: 'keyVaultDeployment'
+  params: {
+    location: location
+    keyVaultName: keyVaultName
+    tags: tags
+  }
+}
+
 // --- Outputs (read by scripts and pipelines) ---
 
 output webAppUrl string = 'https://${webApp.properties.defaultHostName}'
 output postgresServerFqdn string = postgres.outputs.serverFqdn
 output blobEndpoint string = storage.outputs.blobEndpoint
+output webAppPrincipalId string = webApp.identity.principalId
