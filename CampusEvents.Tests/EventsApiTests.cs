@@ -40,7 +40,37 @@ public class EventsApiTests : IClassFixture<TestAppFactory>
     }
 
     [Fact]
-    public async Task Register_ReturnsCreated_AndTakesASeat()
+    public async Task CreateEvent_WithoutApiKey_ReturnsUnauthorized()
+    {
+        using HttpRequestMessage request = CreateEventRequest();
+
+        HttpResponseMessage response = await _client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateEvent_WithApiKey_ReturnsCreated()
+    {
+        using HttpRequestMessage request = CreateEventRequest("test-key");
+
+        HttpResponseMessage response = await _client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateEvent_WithWrongApiKey_ReturnsUnauthorized()
+    {
+        using HttpRequestMessage request = CreateEventRequest("wrong-key");
+
+        HttpResponseMessage response = await _client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Register_WithoutApiKey_ReturnsCreated_AndTakesASeat()
     {
         var request = new RegisterRequest("Test Person", "test.person@example.com");
 
@@ -53,6 +83,26 @@ public class EventsApiTests : IClassFixture<TestAppFactory>
             await _client.GetFromJsonAsync<EventResponse>($"/api/events/{IntroToAzureId}");
         Assert.NotNull(updated);
         Assert.Equal(1, updated.SeatsTaken);
+    }
+
+    private static HttpRequestMessage CreateEventRequest(string? apiKey = null)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/events")
+        {
+            Content = JsonContent.Create(new CreateEventRequest(
+                "Test event",
+                "Integration test event",
+                "Test hall",
+                DateTime.UtcNow.AddDays(1),
+                5))
+        };
+
+        if (apiKey is not null)
+        {
+            request.Headers.Add("X-Api-Key", apiKey);
+        }
+
+        return request;
     }
 
     [Fact]
