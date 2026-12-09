@@ -16,8 +16,6 @@ env:
 jobs:
   what-if:
     runs-on: ubuntu-latest
-    env:
-      POSTGRES_ADMIN_PASSWORD: ${{ secrets.PG_PASSWORD }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v5

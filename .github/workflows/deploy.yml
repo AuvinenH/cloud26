@@ -53,8 +53,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    env:
-      POSTGRES_ADMIN_PASSWORD: ${{ secrets.PG_PASSWORD }}   # dev.bicepparam reads this
     steps:
       - name: Checkout code
         uses: actions/checkout@v5

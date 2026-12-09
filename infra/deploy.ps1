@@ -20,11 +20,6 @@ $account = $accountJson | ConvertFrom-Json
 Write-Host "Signed in as: $($account.user.name)" -ForegroundColor Green
 Write-Host "Target resource group: $ResourceGroup"
 
-# ----- Store the password only in the current process environment --------
-if ([string]::IsNullOrEmpty($env:POSTGRES_ADMIN_PASSWORD)) {
-    $env:POSTGRES_ADMIN_PASSWORD = Read-Host "PostgreSQL admin password"
-}
-
 # ----- Preview the deployment without making changes ---------------------
 Write-Host ""
 Write-Host "=== What-if (no changes are made yet) ===" -ForegroundColor Cyan
