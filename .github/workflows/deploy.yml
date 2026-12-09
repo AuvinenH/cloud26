@@ -44,7 +44,7 @@ jobs:
         run: dotnet build --configuration Release --no-restore
 
       - name: Test
-        run: dotnet test --configuration Release --no-build
+        run: dotnet test --configuration Release --no-build --logger "console;verbosity=detailed"
 
   infra:
     # A manual run can skip this job (failure demo, Step 21)
