@@ -83,14 +83,6 @@ module storage 'modules/storage.bicep' = {
   }
 }
 
-// The connection string needs the account key, and module outputs must
-// not carry secrets (they land in deployment history). An 'existing'
-// reference bridges the module boundary; the web app's dependsOn
-// waits for the module — 'existing' creates no automatic ordering.
-resource storageAccountRef 'Microsoft.Storage/storageAccounts@2023-05-01' existing = {
-  name: storageAccountName
-}
-
 // --- App Service Plan ---
 
 resource appServicePlan 'Microsoft.Web/serverfarms@2024-04-01' = {
@@ -115,9 +107,6 @@ resource webApp 'Microsoft.Web/sites@2024-04-01' = {
   identity: {
     type: 'SystemAssigned'
   }
-  dependsOn: [
-    storage // 'existing' does not wait for the module; the account must exist before listKeys()
-  ]
   properties: {
     serverFarmId: appServicePlan.id
     httpsOnly: true
@@ -136,11 +125,8 @@ resource webApp 'Microsoft.Web/sites@2024-04-01' = {
           value: '@Microsoft.KeyVault(SecretUri=${keyVault.outputs.vaultUri}secrets/AdminApiKey/)'
         }
         {
-          // Storage key read at deploy time — derived, never hand-copied.
-          // Same secrets rung as the DB password; Key Vault + Managed Identity
-          // removes both later in the course.
-          name: 'ConnectionStrings__Storage'
-          value: 'DefaultEndpointsProtocol=https;AccountName=${storageAccountName};AccountKey=${storageAccountRef.listKeys().keys[0].value};EndpointSuffix=${az.environment().suffixes.storage}'
+          name: 'Storage__BlobEndpoint'
+          value: storage.outputs.blobEndpoint
         }
         {
           name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'

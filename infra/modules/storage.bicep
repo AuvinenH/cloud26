@@ -4,9 +4,8 @@
 // Storage account + posters container for event poster images
 // (introduced in Assignment 3, guided section G).
 //
-// Note: no output carries the account key — module outputs end up
-// in deployment history, so secrets must not pass through them.
-// main.bicep reads the key with an 'existing' reference + listKeys().
+// The module exposes only the blob endpoint, not an account key.
+// The app authenticates with its managed identity and a blob data role.
 // =============================================================
 
 @description('Storage account name — lowercase letters and digits only, no hyphens, 3-24 chars')
